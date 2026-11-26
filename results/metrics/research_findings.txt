@@ -1,0 +1,46 @@
+
+REMOTE SENSING CHANGE DETECTION
+EXPERIMENTAL RESULTS SUMMARY
+
+Total evaluation records: 1024
+
+TEST RESULTS
+
+Best mean F1:
+Method: fixed_0_5
+q: 0.0
+F1: 0.6233
+
+Best mean IoU:
+Method: fixed_0_5
+q: 0.0
+IoU: 0.5595
+
+Best mean precision:
+Method: validation_threshold
+Precision: 0.6486
+
+Lowest mean empirical FDR:
+Method: Conformal+Bonferroni
+q: 0.05
+Empirical FDR: 0.0004
+
+CONFORMAL + BH RESULTS:
+      method    q  precision   recall       f1      iou  empirical_fdr
+Conformal+BH 0.05   0.573820 0.248978 0.311003 0.314350       0.035555
+Conformal+BH 0.10   0.606766 0.349239 0.400226 0.392227       0.065109
+Conformal+BH 0.20   0.582093 0.460659 0.465345 0.444604       0.136657
+
+IMPORTANT SCIENTIFIC LIMITATION:
+
+These are empirical results on the LEVIR-CD test set.
+Spatial dependence between pixels means that ordinary
+pixel-level conformal exchangeability and standard BH
+assumptions may not hold. These results do not establish
+a guaranteed spatial FDR control procedure.
+
+The model used is the Siamese U-Net fallback.
+It is not the original BIT-CD model.
+
+All metric summaries above are averages over per-image
+results. They are not pooled pixel-level metrics.

@@ -233,3 +233,18 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Python temporary files
+*.py[cod]
+.ipynb_checkpoints/
+
+# Local environments
+.venv/
+
+# Datasets and temporary experiment outputs
+datasets/
+.gradio/
+
+# Local system files
+.DS_Store
+Thumbs.db
