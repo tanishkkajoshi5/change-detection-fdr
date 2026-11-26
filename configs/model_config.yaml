@@ -1,0 +1,4 @@
+model: SiameseUNet
+description: Shared six-channel U-Net fallback; outputs one changed-class logit per pixel.
+width: 16
+input_normalization: divide RGB uint8 by 255

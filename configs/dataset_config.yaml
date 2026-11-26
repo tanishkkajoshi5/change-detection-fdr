@@ -1,0 +1,5 @@
+dataset_name: LEVIR-CD
+root: data_splits/LEVIR-CD
+layout: [A, B, label, list]
+binary_mask: "0=unchanged, 1=changed; source mask intensity >=128 is changed"
+official_image_shape: [1024, 1024]

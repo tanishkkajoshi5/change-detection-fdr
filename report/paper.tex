@@ -1,0 +1,51 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage{hyperref}
+\title{Statistically Calibrated Bi-Temporal Remote Sensing Change Detection with Conformal Prediction and False Discovery Rate Control}
+\author{Research project draft}
+\date{\today}
+\begin{document}
+\maketitle
+\begin{abstract}
+This project studies pixel-wise change detection for bi-temporal satellite imagery and evaluates upper-tail conformal p-values with multiple-testing procedures. The software includes a Siamese U-Net fallback, calibration from unchanged pixels, Benjamini--Hochberg (BH), Bonferroni, and image/object metrics. At the time of writing, only the synthetic software workflow is available; no LEVIR-CD model experiment has been run. Pixel exchangeability and spatial-dependence assumptions required for inferential guarantees have not been established, so the methods are evaluated descriptively and no FDR guarantee is claimed.
+\end{abstract}
+
+\section{Introduction and problem statement}
+Given aligned images $X^{(1)},X^{(2)}$ of one location, predict a binary map $Y$ whose value one indicates a semantic land-cover change. Deep change detection models provide scores but do not by themselves calibrate false discoveries. The goal is to build an auditable workflow separating training, validation, calibration, and test data.
+\section{Objectives and related work}
+LEVIR-CD provides building-change image pairs \cite{chen2020levir}. BIT is a transformer-based remote sensing change detector \cite{chen2021bit}. This repository uses a lightweight Siamese U-Net fallback because the original implementation targets legacy dependencies. Conformal prediction gives finite-sample marginal validity under exchangeability \cite{vovk2005algorithmic}; BH controls FDR under independence and certain positive dependence structures \cite{benjamini1995controlling}, while the Benjamini--Yekutieli procedure addresses more general dependence conservatively \cite{benjamini2001control}.
+\section{Dataset}
+The intended real benchmark is LEVIR-CD: 637 image pairs, 1024 by 1024 pixels, with binary building-change masks. At this draft stage the dataset is not present in the workspace and no real result is reported. The software also generates a deterministic synthetic fixture solely to check program behavior.
+\section{Methodology}
+\subsection{Baseline architecture}
+The fallback concatenates the two RGB inputs, encodes them through a small U-Net, and produces one changed-class logit per pixel. It is a practical baseline rather than a reproduction of BIT. Images are scaled to $[0,1]$; masks use nearest-neighbor resizing. Augmentation is synchronized across time points and applied only to training samples.
+\subsection{Split design}
+Original image IDs are separated into training, validation, calibration, and test partitions before any possible patch extraction. Calibration IDs are held out from model fitting and checkpoint selection. Threshold tuning uses validation only.
+\subsection{Conformal score}
+Let $s_j$ be a model change score at a testing unit and $s_1^{cal},\ldots,s_n^{cal}$ the scores for unchanged calibration units. The upper-tail p-value is
+\[
+p_j=\frac{1+\sum_{i=1}^n\mathbf{1}\{s_i^{cal}\ge s_j\}}{n+1}.
+\]
+The implementation currently uses individual unchanged pixels as units. Standard exchangeability of calibration and null test units is not established: nearby pixels are dependent and pixels share image-level conditions. Thus p-value validity is not claimed. Future work should calibrate independent scenes or predeclared spatial blocks and validate the sampling assumptions.
+\subsection{Multiple testing}
+Bonferroni rejects if $p_j\le q/m$. BH sorts $p_{(1)}\le\cdots\le p_{(m)}$, takes the largest $k$ with $p_{(k)}\le qk/m$, and rejects values at most $p_{(k)}$. We apply each method separately within each test image for $q\in\{.05,.10,.20\}$. BH guarantees require independence or suitable positive dependence; arbitrary spatial dependence is not covered. We do not use a region-level procedure; object components are used for descriptive evaluation only.
+\section{Experimental setup}
+The local prototype uses PyTorch and has CPU-only support. The machine inspected had Python 3.13.7 and CPU-only PyTorch 2.15; no GPU was available. Synthetic tests exercise loading, fitting, probability export, calibration, correction, metrics, and figure saving. LEVIR-CD experiments are pending data acquisition and compute review.
+\section{Metrics}
+Pixel precision, recall/power, F1, IoU, and accuracy are reported. For each image, the false discovery proportion is $V/\max(R,1)$; the empirical summary is the mean of this quantity over test images. It is a descriptive estimate with images as the summary units, not a formal guarantee. False discovery rate is the expectation of this proportion and differs from false positive rate. Objects are connected components under 8-connectivity, matched greedily one-to-one by descending IoU at threshold 0.5.
+\section{Results}
+No real LEVIR-CD results are available in this draft. Synthetic outputs are software checks only and must not be interpreted as remote-sensing accuracy. Populate the results table only after the documented real-data pipeline completes.
+\begin{center}\begin{tabular}{lrrrr}\toprule Method & Precision & Recall & F1 & IoU \\\midrule
+Fixed threshold 0.5 & -- & -- & -- & -- \\
+Validation threshold & -- & -- & -- & -- \\
+Bonferroni & -- & -- & -- & -- \\
+BH & -- & -- & -- & -- \\
+Conformal + BH & -- & -- & -- & -- \\\bottomrule\end{tabular}\end{center}
+\section{Discussion and limitations}
+Conformal marginal validity requires exchangeable calibration and test null units; spatially autocorrelated pixels violate the naive interpretation. BH does not guarantee FDR under arbitrary dependence. Calibration from one benchmark's unchanged pixels may not transfer to other geographies, sensors, or seasons. Per-image FDR estimates based on a limited number of scenes are uncertain. The fallback architecture, resizing, and the one-day compute budget limit comparability to published BIT results. Region-wise testing and dependence-aware uncertainty estimates remain future work.
+\section{Conclusion}
+The repository provides an executable research scaffold and an honest synthetic software check. A real LEVIR-CD experiment, computationally appropriate model training, and a defensible spatial calibration study remain necessary before scientific performance conclusions can be drawn.
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
