@@ -453,6 +453,12 @@ pytest -q
 
 ---
 
+## Running with Synthetic Data
+
+To run the pipeline without downloading the LEVIR-CD dataset:
+"python scripts/run_pipeline.py --synthetic --epochs 3 --size 256"
+
+
 ## 10. Limitations and Research Considerations
 
 Although the experimental results demonstrate the usefulness of combining conformal calibration with multiple testing procedures, some limitations must be considered.
